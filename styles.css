@@ -12,6 +12,8 @@
   --accent-soft: #e2f2e9;
   --danger: #b42318;
   --danger-soft: #fdecea;
+  --on-danger: #ffffff;
+  --warning: #8a5a00;
   --focus: #2563eb;
   --radius: 12px;
   --radius-sm: 8px;
@@ -19,6 +21,8 @@
   color-scheme: light;
 }
 
+/* Dark theme: follows the OS unless the user picked a theme with the toggle
+   (which sets data-theme on <html>). Keep these two blocks identical. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #111316;
@@ -33,10 +37,32 @@
     --accent-soft: #17382a;
     --danger: #ff8a7a;
     --danger-soft: #3a1d1a;
+    --on-danger: #2a0b07;
+    --warning: #f5c26b;
     --focus: #7aa7ff;
     --shadow: none;
     color-scheme: dark;
   }
+}
+
+:root[data-theme="dark"] {
+  --bg: #111316;
+  --surface: #1a1e23;
+  --surface-2: #252a31;
+  --text: #e8eaed;
+  --muted: #a5adb8;
+  --border: #353b44;
+  --accent: #43c486;
+  --accent-hover: #5fd39a;
+  --on-accent: #0a1f14;
+  --accent-soft: #17382a;
+  --danger: #ff8a7a;
+  --danger-soft: #3a1d1a;
+  --on-danger: #2a0b07;
+  --warning: #f5c26b;
+  --focus: #7aa7ff;
+  --shadow: none;
+  color-scheme: dark;
 }
 
 /* ---------- Base ---------- */
@@ -86,6 +112,13 @@ button, input { font: inherit; color: inherit; }
 
 /* ---------- Header / footer ---------- */
 .app-header { padding: 32px 0 20px; }
+.header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.theme-toggle .icon { font-size: 1rem; line-height: 1; }
 .app-header h1 { font-size: 1.75rem; font-weight: 750; letter-spacing: -0.01em; }
 .today-label { color: var(--muted); margin-top: 2px; }
 
@@ -120,10 +153,7 @@ button, input { font: inherit; color: inherit; }
 .btn-secondary { background: var(--surface-2); border-color: var(--border); }
 .btn-secondary:hover:not(:disabled) { border-color: var(--muted); }
 
-.btn-danger { background: var(--danger); color: #fff; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .btn-danger { color: #2a0b07; }
-}
+.btn-danger { background: var(--danger); color: var(--on-danger); }
 .btn-danger:hover:not(:disabled) { filter: brightness(1.08); }
 
 .btn-ghost-danger { background: transparent; color: var(--danger); border-color: var(--border); }

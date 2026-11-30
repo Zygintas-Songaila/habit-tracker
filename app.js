@@ -466,6 +466,12 @@
   // Keep multiple tabs in sync.
   window.addEventListener('storage', (e) => {
     // key is null when another tab calls localStorage.clear().
+    if (e.key === THEME_KEY || e.key === null) {
+      const t = e.newValue;
+      if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      else document.documentElement.removeAttribute('data-theme');
+      renderThemeButton();
+    }
     if (e.key === STORAGE_KEY || e.key === null) {
       loadProblem = null;
       state = load();
@@ -487,6 +493,36 @@
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) checkDay();
   });
+
+  // ---------- Theme toggle ----------
+  // The saved choice is applied by the inline script in <head> (before paint).
+  // With no saved choice, the page follows the OS setting.
+  const THEME_KEY = 'habit-tracker:theme';
+  const themeBtn = $('theme-toggle');
+  const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  const currentTheme = () =>
+    document.documentElement.getAttribute('data-theme') || (darkQuery.matches ? 'dark' : 'light');
+
+  function renderThemeButton() {
+    const next = currentTheme() === 'dark' ? 'light' : 'dark';
+    themeBtn.querySelector('.icon').textContent = next === 'dark' ? '☾' : '☀';
+    themeBtn.querySelector('.label').textContent = next === 'dark' ? 'Dark' : 'Light';
+    themeBtn.setAttribute('aria-label', `Switch to ${next} theme`);
+    themeBtn.title = `Switch to ${next} theme`;
+  }
+
+  themeBtn.addEventListener('click', () => {
+    const next = currentTheme() === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch (err) {
+      // Theme still switches for this visit; it just won't be remembered.
+    }
+    renderThemeButton();
+  });
+  darkQuery.addEventListener('change', renderThemeButton);
+  renderThemeButton();
 
   statusDismiss.addEventListener('click', () => {
     statusEl.hidden = true;
