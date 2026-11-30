@@ -395,6 +395,31 @@
     if (!errorEl.hidden) clearError();
   });
 
+  // ---------- Description character counter ----------
+  const descCount = $('desc-count');
+  const descCountLive = $('desc-count-live');
+  const DESC_MAX = descInput.maxLength;
+  const DESC_WARN_AT = 20; // remaining characters when the counter turns amber
+  let descLevel = 'ok';
+
+  function updateDescCount() {
+    const used = descInput.value.length;
+    const left = DESC_MAX - used;
+    const level = left <= 0 ? 'full' : left <= DESC_WARN_AT ? 'near' : 'ok';
+    descCount.textContent = `${used} / ${DESC_MAX}`;
+    descCount.classList.toggle('is-near', level === 'near');
+    descCount.classList.toggle('is-full', level === 'full');
+    // Announce only when crossing a threshold, not on every keystroke.
+    if (level !== descLevel) {
+      descCountLive.textContent =
+        level === 'full' ? 'Character limit reached' : level === 'near' ? `${left} characters left` : '';
+      descLevel = level;
+    }
+  }
+  descInput.addEventListener('input', updateDescCount);
+  form.addEventListener('reset', () => setTimeout(updateDescCount)); // after the fields clear
+  updateDescCount();
+
   list.addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-action]');
     if (!btn || btn.disabled) return;

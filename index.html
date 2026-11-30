@@ -46,7 +46,9 @@
         <div class="field">
           <label for="habit-desc">Description <span class="optional">(optional)</span></label>
           <input id="habit-desc" name="description" type="text" maxlength="140"
-                 placeholder="Why it matters, or when you'll do it">
+                 placeholder="Why it matters, or when you'll do it" aria-describedby="desc-count">
+          <p id="desc-count" class="char-count">0 / 140</p>
+          <p id="desc-count-live" class="visually-hidden" aria-live="polite"></p>
         </div>
         <button type="submit" class="btn btn-primary">Add habit</button>
       </form>
