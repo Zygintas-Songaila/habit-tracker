@@ -26,38 +26,68 @@
   );
 
   // ---------- State ----------
+  // Set by load() when stored data exists but can't be read. While `saveBlocked`
+  // is true we refuse to write, so the unreadable original is never overwritten.
+  let loadProblem = null;
+  let saveBlocked = false;
+
   let state = load();
   const ui = { offset: 0, pendingDelete: null, focusKey: null };
 
   function load() {
     const fallback = { habits: [], view: 'week' };
+    let raw = null;
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return fallback;
+      raw = localStorage.getItem(STORAGE_KEY);
+    } catch (err) {
+      loadProblem = "Your browser is blocking storage, so habits can't be saved.";
+      return fallback;
+    }
+    if (!raw) return fallback;
+
+    try {
       const data = JSON.parse(raw);
-      const habits = Array.isArray(data.habits)
-        ? data.habits
-            .filter((h) => h && typeof h.id === 'string' && typeof h.name === 'string' && h.name.trim())
-            .map((h) => ({
-              id: h.id,
-              name: h.name,
-              description: typeof h.description === 'string' ? h.description : '',
-              createdAt: typeof h.createdAt === 'string' ? h.createdAt : toKey(startOfToday()),
-              done: h.done && typeof h.done === 'object' ? h.done : {},
-            }))
-        : [];
+      if (!data || typeof data !== 'object' || !Array.isArray(data.habits)) {
+        throw new Error('Unexpected data shape');
+      }
+      const habits = data.habits
+        .filter((h) => h && typeof h.id === 'string' && typeof h.name === 'string' && h.name.trim())
+        .map((h) => ({
+          id: h.id,
+          name: h.name,
+          description: typeof h.description === 'string' ? h.description : '',
+          createdAt: typeof h.createdAt === 'string' ? h.createdAt : toKey(startOfToday()),
+          done: h.done && typeof h.done === 'object' ? h.done : {},
+        }));
       return { habits, view: data.view === 'month' ? 'month' : 'week' };
     } catch (err) {
-      console.warn('Habit Tracker: could not read saved data, starting fresh.', err);
+      console.warn('Habit Tracker: could not read saved data.', err);
+      // Keep a copy of the unreadable data before anything can overwrite it.
+      const backupKey = `${STORAGE_KEY}:corrupt-${Date.now()}`;
+      try {
+        localStorage.setItem(backupKey, raw);
+        loadProblem = `Your saved habits couldn't be read, so the app started fresh. The old data was kept in browser storage under "${backupKey}".`;
+      } catch (backupErr) {
+        saveBlocked = true;
+        loadProblem = "Your saved habits couldn't be read, and there was no room to back them up. Saving is paused so the old data isn't overwritten.";
+      }
       return fallback;
     }
   }
 
+  /** Persist state. Returns true on success; on failure shows a storage notice. */
   function save() {
+    if (saveBlocked) {
+      showStatus("Saving is paused because your old data couldn't be read or backed up. Changes won't survive a reload.");
+      return false;
+    }
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      hideStatus();
+      return true;
     } catch (err) {
-      showError("Couldn't save. Your browser storage may be full or disabled.");
+      showStatus("Couldn't save. Your browser storage may be full or disabled, so this change won't survive a reload.");
+      return false;
     }
   }
 
@@ -81,6 +111,9 @@
   const nextBtn = $('next-period');
   const thisBtn = $('this-period');
   const viewButtons = document.querySelectorAll('[data-view]');
+  const statusEl = $('storage-status');
+  const statusText = $('storage-status-text');
+  const statusDismiss = $('storage-status-dismiss');
 
   /** Tiny element builder. Strings become text nodes (never innerHTML). */
   function el(tag, attrs, children) {
@@ -107,6 +140,19 @@
     errorEl.hidden = true;
     errorEl.textContent = '';
     nameInput.removeAttribute('aria-invalid');
+  }
+
+  // Storage notices live in their own banner, separate from the add-form error.
+  // kind 'save' clears itself on the next successful save; kind 'load' stays
+  // until the user dismisses it, so they don't miss that their data was reset.
+  function showStatus(msg, kind = 'save') {
+    statusText.textContent = msg;
+    statusEl.dataset.kind = kind;
+    statusEl.hidden = false;
+  }
+
+  function hideStatus() {
+    if (statusEl.dataset.kind === 'save') statusEl.hidden = true;
   }
 
   // ---------- Derived data ----------
@@ -153,7 +199,7 @@
       '-day streak',
       ' · ',
       el('strong', {}, `${doneInPeriod}/${elapsed.length || 0}`),
-      ` this ${period.unit}`,
+      ui.offset === 0 ? ` this ${period.unit}` : ` that ${period.unit}`,
     ]);
 
     // Actions
@@ -333,7 +379,12 @@
     }
 
     state.habits.push({ id: newId(), name, description, createdAt: toKey(startOfToday()), done: {} });
-    save();
+    if (!save()) {
+      // Don't pretend it worked: undo, keep what the user typed, and leave the notice up.
+      state.habits.pop();
+      nameInput.focus();
+      return;
+    }
     form.reset();
     clearError();
     nameInput.focus();
@@ -414,8 +465,11 @@
 
   // Keep multiple tabs in sync.
   window.addEventListener('storage', (e) => {
-    if (e.key === STORAGE_KEY) {
+    // key is null when another tab calls localStorage.clear().
+    if (e.key === STORAGE_KEY || e.key === null) {
+      loadProblem = null;
       state = load();
+      if (loadProblem) showStatus(loadProblem, 'load');
       render();
     }
   });
@@ -434,5 +488,10 @@
     if (!document.hidden) checkDay();
   });
 
+  statusDismiss.addEventListener('click', () => {
+    statusEl.hidden = true;
+  });
+
+  if (loadProblem) showStatus(loadProblem, 'load');
   render();
 })();
