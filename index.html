@@ -3,11 +3,74 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A simple daily habit tracker. Your data stays in your browser.">
+  <meta name="color-scheme" content="light dark">
   <title>Habit Tracker</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231f7a4d'/><path d='M28 52l15 15 30-32' stroke='white' stroke-width='11' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main id="app"></main>
+  <header class="app-header">
+    <div class="container">
+      <h1>Habit Tracker</h1>
+      <p class="today-label" id="today-label"></p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="storage-status" class="notice" role="alert" hidden>
+      <p id="storage-status-text"></p>
+      <button type="button" class="btn btn-secondary btn-small" id="storage-status-dismiss">Dismiss</button>
+    </div>
+
+    <section class="card add-card" aria-labelledby="add-heading">
+      <h2 id="add-heading" class="section-title">Add a habit</h2>
+      <form id="add-form" class="add-form" novalidate autocomplete="off">
+        <div class="field">
+          <label for="habit-name">Name</label>
+          <input id="habit-name" name="name" type="text" maxlength="60"
+                 placeholder="e.g. Read 20 pages" aria-describedby="add-error">
+        </div>
+        <div class="field">
+          <label for="habit-desc">Description <span class="optional">(optional)</span></label>
+          <input id="habit-desc" name="description" type="text" maxlength="140"
+                 placeholder="Why it matters, or when you'll do it">
+        </div>
+        <button type="submit" class="btn btn-primary">Add habit</button>
+      </form>
+      <p id="add-error" class="error" role="alert" hidden></p>
+    </section>
+
+    <section class="habits" aria-labelledby="habits-heading">
+      <div class="toolbar">
+        <h2 id="habits-heading" class="section-title">Your habits</h2>
+        <div id="controls" class="controls">
+          <div class="segmented" role="group" aria-label="Choose view">
+            <button type="button" data-view="week" aria-pressed="true">Week</button>
+            <button type="button" data-view="month" aria-pressed="false">Month</button>
+          </div>
+          <div class="period-nav">
+            <button type="button" class="btn btn-icon" id="prev-period" aria-label="Previous week">&lsaquo;</button>
+            <span id="period-label" class="period-label" aria-live="polite"></span>
+            <button type="button" class="btn btn-icon" id="next-period" aria-label="Next week">&rsaquo;</button>
+            <button type="button" class="btn btn-secondary btn-small" id="this-period">Today</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="empty-state" class="empty-state">
+        <p class="empty-title">No habits yet.</p>
+        <p>Add your first one above, then tick it off each day.</p>
+      </div>
+
+      <ul id="habit-list" class="habit-list"></ul>
+    </section>
+  </main>
+
+  <footer class="container app-footer">
+    <p>Your data is saved in this browser only.</p>
+  </footer>
+
   <script src="app.js"></script>
 </body>
 </html>

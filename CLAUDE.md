@@ -38,16 +38,16 @@ The `localStorage` key is `habit-tracker:v1`:
 
 ## Required behaviour (acceptance checklist)
 
-- [ ] Add a habit (name + optional description). An empty or whitespace-only name is rejected with a visible message.
-- [ ] Pressing Enter in the name input adds the habit.
-- [ ] Each habit has a "today" tick that toggles.
-- [ ] A 7-day grid per habit with done days highlighted; a toggle switches to a monthly view.
-- [ ] Past days in the grid can be ticked too; future days cannot.
-- [ ] Delete a habit (with confirmation); the deletion survives a reload.
-- [ ] Empty state message when there are no habits.
-- [ ] Everything persists across reloads.
-- [ ] Usable at 1280px and 375px widths with no horizontal overflow.
-- [ ] Readable contrast (WCAG AA), with visible focus styles for keyboard users.
+- [x] Add a habit (name + optional description). An empty or whitespace-only name is rejected with a visible message.
+- [x] Pressing Enter in the name input adds the habit.
+- [x] Each habit has a "today" tick that toggles.
+- [x] A 7-day grid per habit with done days highlighted; a toggle switches to a monthly view.
+- [x] Past days in the grid can be ticked too; future days cannot.
+- [x] Delete a habit (with confirmation); the deletion survives a reload.
+- [x] Empty state message when there are no habits.
+- [x] Everything persists across reloads.
+- [x] Usable at 1280px and 375px widths with no horizontal overflow.
+- [x] Readable contrast (WCAG AA), with visible focus styles for keyboard users.
 
 ## Conventions
 
