@@ -12,6 +12,8 @@
   --accent-soft: #e2f2e9;
   --danger: #b42318;
   --danger-soft: #fdecea;
+  --on-danger: #ffffff;
+  --warning: #8a5a00;
   --focus: #2563eb;
   --radius: 12px;
   --radius-sm: 8px;
@@ -19,6 +21,8 @@
   color-scheme: light;
 }
 
+/* Dark theme: follows the OS unless the user picked a theme with the toggle
+   (which sets data-theme on <html>). Keep these two blocks identical. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #111316;
@@ -33,10 +37,32 @@
     --accent-soft: #17382a;
     --danger: #ff8a7a;
     --danger-soft: #3a1d1a;
+    --on-danger: #2a0b07;
+    --warning: #f5c26b;
     --focus: #7aa7ff;
     --shadow: none;
     color-scheme: dark;
   }
+}
+
+:root[data-theme="dark"] {
+  --bg: #111316;
+  --surface: #1a1e23;
+  --surface-2: #252a31;
+  --text: #e8eaed;
+  --muted: #a5adb8;
+  --border: #353b44;
+  --accent: #43c486;
+  --accent-hover: #5fd39a;
+  --on-accent: #0a1f14;
+  --accent-soft: #17382a;
+  --danger: #ff8a7a;
+  --danger-soft: #3a1d1a;
+  --on-danger: #2a0b07;
+  --warning: #f5c26b;
+  --focus: #7aa7ff;
+  --shadow: none;
+  color-scheme: dark;
 }
 
 /* ---------- Base ---------- */
@@ -86,6 +112,13 @@ button, input { font: inherit; color: inherit; }
 
 /* ---------- Header / footer ---------- */
 .app-header { padding: 32px 0 20px; }
+.header-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.theme-toggle .icon { font-size: 1rem; line-height: 1; }
 .app-header h1 { font-size: 1.75rem; font-weight: 750; letter-spacing: -0.01em; }
 .today-label { color: var(--muted); margin-top: 2px; }
 
@@ -120,10 +153,7 @@ button, input { font: inherit; color: inherit; }
 .btn-secondary { background: var(--surface-2); border-color: var(--border); }
 .btn-secondary:hover:not(:disabled) { border-color: var(--muted); }
 
-.btn-danger { background: var(--danger); color: #fff; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .btn-danger { color: #2a0b07; }
-}
+.btn-danger { background: var(--danger); color: var(--on-danger); }
 .btn-danger:hover:not(:disabled) { filter: brightness(1.08); }
 
 .btn-ghost-danger { background: transparent; color: var(--danger); border-color: var(--border); }
@@ -167,15 +197,47 @@ button, input { font: inherit; color: inherit; }
   grid-template-columns: 1fr;
 }
 @media (min-width: 640px) {
+  /* Rows: label / input / hint. Fields share the rows via subgrid so the
+     inputs and the button stay aligned even though only one field has a hint. */
   .add-form {
     grid-template-columns: 1fr 1.4fr auto;
-    align-items: end;
+    grid-template-rows: auto auto auto;
+    row-gap: 6px;
   }
+  .add-form .field {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+  }
+  .add-form .field input,
+  .add-form > .btn { align-self: start; }
+  .add-form > .btn { grid-column: 3; grid-row: 2; }
 }
 
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .field label { font-size: 0.875rem; font-weight: 600; }
 .optional { color: var(--muted); font-weight: 400; }
+
+.char-count {
+  text-align: right;
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.char-count.is-near { color: var(--warning); font-weight: 600; }
+.char-count.is-full { color: var(--danger); font-weight: 600; }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
 
 input[type="text"] {
   width: 100%;

@@ -35,6 +35,7 @@ The `localStorage` key is `habit-tracker:v1`:
 
 - Dates are **local** calendar dates in `YYYY-MM-DD` form. Never use `toISOString()` for day keys, because it is UTC and shifts the day near midnight.
 - If you change the shape, bump the key version and migrate the old data.
+- The theme choice is stored separately, under `habit-tracker:theme` (`"light"` | `"dark"`; missing means follow the OS). An inline script in `<head>` applies it before first paint. In `styles.css` the dark tokens appear twice (the media query and `[data-theme="dark"]`), and the two blocks must stay identical.
 
 ## Required behaviour (acceptance checklist)
 
